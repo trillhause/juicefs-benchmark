@@ -1,11 +1,14 @@
 FROM ubuntu:22.04
 
-# Install dependencies
+# Install dependencies (fuse3 for internal mount used by juicefs clone)
 RUN apt-get update && apt-get install -y \
     curl \
-    fuse \
+    fuse3 \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Create internal mount point for juicefs clone operations
+RUN mkdir -p /mnt/jfs
 
 # Download JuiceFS ARM64 binary
 ARG JUICEFS_VERSION=1.2.0
