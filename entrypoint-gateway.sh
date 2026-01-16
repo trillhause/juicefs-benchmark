@@ -17,6 +17,11 @@ if [ -z "$GCS_BUCKET" ]; then
     exit 1
 fi
 
+if [ -z "$POSTGRES_URL" ]; then
+    echo "ERROR: POSTGRES_URL environment variable is required"
+    exit 1
+fi
+
 # Use mounted GCS key file
 export GOOGLE_APPLICATION_CREDENTIALS=/gcs-key.json
 
@@ -34,17 +39,18 @@ echo "Waiting for JuiceFS mounter..."
 sleep 5
 
 # Format JuiceFS filesystem (skip if already formatted)
-echo "Formatting JuiceFS filesystem..."
+echo "Formatting JuiceFS filesystem with PostgreSQL metadata..."
 juicefs format \
     --storage gs \
     --bucket "gs://$GCS_BUCKET" \
-    sqlite3:///var/jfs/myjfs.db \
-    myjfs || echo "Filesystem already formatted, continuing..."
+    --force \
+    "$POSTGRES_URL" \
+    myjfs2 || echo "Filesystem already formatted, continuing..."
 
 # Start S3 Gateway in background
 echo "Starting JuiceFS S3 Gateway on port 9000..."
 juicefs gateway \
-    sqlite3:///var/jfs/myjfs.db \
+    "$POSTGRES_URL" \
     0.0.0.0:9000 \
     --background
 

@@ -11,6 +11,7 @@ services:
       - ./gcs-key.json:/gcs-key.json:ro
     environment:
       - GCS_BUCKET=${GCS_BUCKET}
+      - POSTGRES_URL=${POSTGRES_URL}
     restart: unless-stopped
 
   juicefs-s3-gateway:
@@ -31,4 +32,5 @@ services:
       - GCS_BUCKET=${GCS_BUCKET}
       - S3_ACCESS_KEY=${S3_ACCESS_KEY}
       - S3_SECRET_KEY=${S3_SECRET_KEY}
+      - POSTGRES_URL=${POSTGRES_URL}
     restart: unless-stopped
