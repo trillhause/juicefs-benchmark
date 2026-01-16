@@ -17,6 +17,11 @@ if [ -z "$GCS_BUCKET" ]; then
     exit 1
 fi
 
+if [ -z "$POSTGRES_URL" ]; then
+    echo "ERROR: POSTGRES_URL environment variable is required"
+    exit 1
+fi
+
 # Use mounted GCS key file
 export GOOGLE_APPLICATION_CREDENTIALS=/gcs-key.json
 
@@ -34,17 +39,49 @@ echo "Waiting for JuiceFS mounter..."
 sleep 5
 
 # Format JuiceFS filesystem (skip if already formatted)
-echo "Formatting JuiceFS filesystem..."
+echo "Formatting JuiceFS filesystem with PostgreSQL metadata..."
 juicefs format \
     --storage gs \
     --bucket "gs://$GCS_BUCKET" \
-    sqlite3:///var/jfs/myjfs.db \
-    myjfs || echo "Filesystem already formatted, continuing..."
+    --force \
+    "$POSTGRES_URL" \
+    myjfs2 || echo "Filesystem already formatted, continuing..."
+
+# Mount JuiceFS internally for clone operations (required for juicefs clone command)
+echo "Mounting JuiceFS at /mnt/jfs for clone operations..."
+mkdir -p /mnt/jfs
+juicefs mount \
+    "$POSTGRES_URL" \
+    /mnt/jfs \
+    --background \
+    --no-syslog \
+    --no-usage-report \
+    --log /var/log/juicefs-mount.log
+
+# Wait for mount to be ready (increased timeout for high-latency DB)
+echo "Waiting for mount to be ready..."
+for i in $(seq 1 30); do
+    if mountpoint -q /mnt/jfs; then
+        echo "Mount ready after ${i}s"
+        break
+    fi
+    sleep 1
+done
+
+if ! mountpoint -q /mnt/jfs; then
+    echo "ERROR: Mount failed after 30s"
+    cat /var/log/juicefs-mount.log 2>/dev/null || true
+    exit 1
+fi
+
+# Ensure directories exist
+mkdir -p /mnt/jfs/data
+mkdir -p /mnt/jfs/snapshots
 
 # Start S3 Gateway in background
 echo "Starting JuiceFS S3 Gateway on port 9000..."
 juicefs gateway \
-    sqlite3:///var/jfs/myjfs.db \
+    "$POSTGRES_URL" \
     0.0.0.0:9000 \
     --background
 

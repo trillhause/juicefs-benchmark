@@ -42,7 +42,7 @@ app.get('/snapshots', (req, res) => {
   }
 });
 
-// Create a new snapshot
+// Create a new snapshot using JuiceFS clone (O(1) Copy-on-Write)
 app.post('/snapshot', (req, res) => {
   try {
     const { name } = req.body;
@@ -58,16 +58,40 @@ app.post('/snapshot', (req, res) => {
       fs.mkdirSync(SNAPSHOTS_DIR, { recursive: true });
     }
 
-    // Copy data directory to snapshot using cp -r
-    console.log(`Creating snapshot: ${snapshotName}`);
-    execSync(`cp -r "${DATA_DIR}" "${snapshotPath}"`, { stdio: 'inherit' });
+    // Ensure data directory exists
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+
+    // Use JuiceFS clone for O(1) Copy-on-Write snapshot
+    // This only copies metadata, not actual data - instant regardless of size
+    console.log(`Creating snapshot using juicefs clone: ${snapshotName}`);
+    const startTime = Date.now();
+    
+    try {
+      execSync(`juicefs clone "${DATA_DIR}" "${snapshotPath}"`, { 
+        stdio: 'pipe',
+        encoding: 'utf-8'
+      });
+    } catch (cloneError) {
+      console.error('JuiceFS clone failed:', cloneError.message);
+      if (cloneError.stderr) {
+        console.error('stderr:', cloneError.stderr);
+      }
+      throw new Error(`JuiceFS clone failed: ${cloneError.message}`);
+    }
+
+    const duration = Date.now() - startTime;
+    console.log(`Snapshot created in ${duration}ms (O(1) metadata-only clone)`);
 
     const stats = fs.statSync(snapshotPath);
     res.json({
       success: true,
       snapshot: {
         name: snapshotName,
-        createdAt: stats.birthtime.toISOString()
+        createdAt: stats.birthtime.toISOString(),
+        cloneType: 'juicefs-cow',
+        durationMs: duration
       }
     });
   } catch (error) {
@@ -100,4 +124,5 @@ app.delete('/snapshot/:name', (req, res) => {
 const PORT = process.env.ADMIN_PORT || 9001;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Admin API listening on port ${PORT}`);
+  console.log(`Using JuiceFS clone for O(1) Copy-on-Write snapshots`);
 });

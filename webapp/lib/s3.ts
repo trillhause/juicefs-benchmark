@@ -14,4 +14,4 @@ export const s3Client = new S3Client({
   forcePathStyle: true,
 });
 
-export const BUCKET_NAME = "myjfs";
+export const BUCKET_NAME = "myjfs2";
