@@ -1,0 +1,85 @@
+{
+  "sprintId": 4,
+  "name": "Snapshot Operations API Routes",
+  "status": "complete",
+  "tasks": [
+    {
+      "id": "4.1",
+      "category": "functional",
+      "description": "Create snapshot list and create API endpoints",
+      "steps": [
+        "Open webapp/app/api/snapshots/route.ts",
+        "Import NextRequest, NextResponse from next/server",
+        "Read ADMIN_API_URL from process.env (default http://localhost:9001)",
+        "Implement GET handler to fetch snapshots from Admin API",
+        "Call fetch to ADMIN_API_URL/snapshots",
+        "Parse JSON response and extract snapshot array",
+        "Map each snapshot to include name and createdAt fields",
+        "Return JSON response with snapshots array",
+        "Implement POST handler for snapshot creation",
+        "Extract optional name from request JSON body",
+        "Call fetch POST to ADMIN_API_URL/snapshot with name in body",
+        "Parse response and return created snapshot info",
+        "Add try/catch with proper error responses (500 status)",
+        "Test GET /api/snapshots returns snapshot list",
+        "Test POST /api/snapshots creates new snapshot"
+      ],
+      "passes": true
+    },
+    {
+      "id": "4.2",
+      "category": "functional",
+      "description": "Create snapshot deletion API with recursive object removal",
+      "steps": [
+        "Create webapp/app/api/snapshots/[name]/route.ts file",
+        "Import NextRequest, NextResponse from next/server",
+        "Read ADMIN_API_URL from process.env",
+        "Extract snapshot name from params using context.params",
+        "Implement DELETE handler",
+        "Validate name parameter exists, return 400 if missing",
+        "Call fetch DELETE to ADMIN_API_URL/snapshot/{name}",
+        "Check response status for errors",
+        "Return success JSON with deleted snapshot name",
+        "Add try/catch with proper error response",
+        "Test DELETE /api/snapshots/snapshot-name removes snapshot",
+        "Verify deleted snapshot no longer appears in list"
+      ],
+      "passes": true
+    },
+    {
+      "id": "4.3",
+      "category": "functional",
+      "description": "Create snapshot file browser API using S3 listing",
+      "steps": [
+        "Create webapp/app/api/snapshots/[name]/files/route.ts file",
+        "Import NextRequest, NextResponse from next/server",
+        "Import s3Client and BUCKET_NAME from @/lib/s3",
+        "Import ListObjectsV2Command from @aws-sdk/client-s3",
+        "Extract snapshot name from params",
+        "Extract path query param (default empty string)",
+        "Construct S3 prefix as snapshots/{name}/{path}",
+        "Create ListObjectsV2Command with Prefix and Delimiter '/'",
+        "Send command via s3Client",
+        "Parse CommonPrefixes for folders (strip prefix from names)",
+        "Parse Contents for files with name, size, modified fields",
+        "Combine folders and files into single array",
+        "Return JSON with files array and snapshot context",
+        "Handle empty directory case gracefully",
+        "Add try/catch with proper error responses",
+        "Test GET /api/snapshots/snapshot-name/files returns file list",
+        "Test nested path navigation within snapshot"
+      ],
+      "passes": true
+    }
+  ],
+  "acceptanceCriteria": [
+    "GET /api/snapshots returns list of all snapshots",
+    "POST /api/snapshots creates new snapshot via Admin API",
+    "DELETE /api/snapshots/:name removes snapshot and all contents",
+    "GET /api/snapshots/:name/files lists files within snapshot",
+    "Snapshot file browser supports nested folder navigation",
+    "All endpoints return proper error responses on failure",
+    "Snapshot operations integrate with Admin API on port 9001",
+    "File listings within snapshots use S3 prefix-based queries"
+  ]
+}

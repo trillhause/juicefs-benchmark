@@ -1,0 +1,185 @@
+{
+  "sprintId": 1,
+  "name": "Frontend UI with Mock Data",
+  "status": "complete",
+  "tasks": [
+    {
+      "id": "1.1",
+      "category": "setup",
+      "description": "Initialize Next.js project with TypeScript and Tailwind CSS",
+      "steps": [
+        "Run 'npx create-next-app@latest webapp' with TypeScript, Tailwind, App Router options",
+        "Verify webapp/ directory is created with package.json",
+        "Verify tailwind.config.js exists and is configured",
+        "Run 'npm run dev' and confirm dev server starts on port 3000",
+        "Visit http://localhost:3000 and verify default Next.js page loads"
+      ],
+      "passes": true
+    },
+    {
+      "id": "1.2",
+      "category": "functional",
+      "description": "Create mock data file with sample files, folders, and snapshots",
+      "steps": [
+        "Create webapp/lib/ directory",
+        "Create webapp/lib/mockData.ts file",
+        "Define FileItem type with name, type, size, modified fields",
+        "Define Snapshot type with name, createdAt fields",
+        "Create mockFiles array with 3-5 sample files and 2 folders",
+        "Create mockSnapshots array with 2-3 sample snapshots with timestamps",
+        "Export all types and mock data arrays",
+        "Verify file has no TypeScript errors"
+      ],
+      "passes": true
+    },
+    {
+      "id": "1.3",
+      "category": "functional",
+      "description": "Create Snapshot Timeline component with horizontal scrolling",
+      "steps": [
+        "Create webapp/app/components/ directory",
+        "Create webapp/app/components/SnapshotTimeline.tsx file",
+        "Define props interface: snapshots array, selectedSnapshot, onSelect callback, onDelete callback, onCreateNew callback",
+        "Render horizontal scrollable container with overflow-x-auto",
+        "Render 'Live Data' card as first item (always present)",
+        "Render snapshot cards showing name and formatted date",
+        "Highlight selected snapshot/live-data with distinct styling",
+        "Add click handler on cards to call onSelect",
+        "Add delete button on snapshot cards (not on Live Data)",
+        "Add 'Create Snapshot' button that calls onCreateNew",
+        "Style with Tailwind: cards, hover states, selected state",
+        "Verify component renders without errors using mock data"
+      ],
+      "passes": true
+    },
+    {
+      "id": "1.4",
+      "category": "functional",
+      "description": "Create File Browser component with table view and folder navigation",
+      "steps": [
+        "Create webapp/app/components/FileBrowser.tsx file",
+        "Define props interface: files array, currentPath, isSnapshot boolean, onNavigate callback, onDelete callback",
+        "Render breadcrumb navigation showing current path segments",
+        "Make each breadcrumb segment clickable to navigate up",
+        "Render table with columns: Name, Size, Modified, Actions",
+        "Display folder icon (📁) for directories, file icon (📄) for files",
+        "Make folder rows clickable to navigate into them",
+        "Format file sizes (bytes to KB/MB)",
+        "Format dates to readable format",
+        "Add delete button in Actions column",
+        "Hide delete buttons when isSnapshot is true (snapshots are read-only)",
+        "Show '(Snapshot: {name})' indicator in header when viewing snapshot",
+        "Handle empty directory state with message",
+        "Style with Tailwind: table, hover rows, icons",
+        "Verify component renders without errors using mock data"
+      ],
+      "passes": true
+    },
+    {
+      "id": "1.5",
+      "category": "functional",
+      "description": "Create Upload Modal component with file picker and progress",
+      "steps": [
+        "Create webapp/app/components/UploadModal.tsx file",
+        "Define props interface: isOpen boolean, currentPath string, onClose callback, onUpload callback",
+        "Render modal overlay with backdrop (only when isOpen)",
+        "Render modal content with title 'Upload Files'",
+        "Show current upload path in modal",
+        "Add file input with multiple file support",
+        "Add drag-and-drop zone with visual feedback",
+        "Display selected files list with names and sizes",
+        "Add remove button for each selected file",
+        "Add Upload button that calls onUpload with selected files",
+        "Add Cancel button that calls onClose",
+        "Add upload progress bar (simulated for now)",
+        "Disable Upload button when no files selected",
+        "Style with Tailwind: modal, overlay, buttons, drag zone",
+        "Verify modal opens/closes correctly"
+      ],
+      "passes": true
+    },
+    {
+      "id": "1.6",
+      "category": "functional",
+      "description": "Create Create Snapshot Modal with optional name input",
+      "steps": [
+        "Create webapp/app/components/CreateSnapshotModal.tsx file",
+        "Define props interface: isOpen boolean, onClose callback, onCreate callback, isLoading boolean",
+        "Render modal overlay with backdrop (only when isOpen)",
+        "Render modal content with title 'Create Snapshot'",
+        "Add optional text input for snapshot name",
+        "Show placeholder text explaining auto-generated name if empty",
+        "Add Create button that calls onCreate with name (or empty string)",
+        "Add Cancel button that calls onClose",
+        "Show loading spinner on Create button when isLoading",
+        "Disable inputs and buttons when isLoading",
+        "Style with Tailwind: modal, input, buttons, spinner",
+        "Verify modal opens/closes correctly"
+      ],
+      "passes": true
+    },
+    {
+      "id": "1.7",
+      "category": "functional",
+      "description": "Create reusable Confirmation Dialog for destructive actions",
+      "steps": [
+        "Create webapp/app/components/ConfirmDialog.tsx file",
+        "Define props interface: isOpen, title, message, confirmLabel, onConfirm callback, onCancel callback",
+        "Render modal overlay with backdrop (only when isOpen)",
+        "Render dialog with title and message",
+        "Add Confirm button with destructive styling (red)",
+        "Add Cancel button with neutral styling",
+        "Handle Escape key to cancel",
+        "Handle click outside to cancel",
+        "Style with Tailwind: dialog, buttons",
+        "Verify dialog opens/closes correctly"
+      ],
+      "passes": true
+    },
+    {
+      "id": "1.8",
+      "category": "functional",
+      "description": "Compose main page with all components and state management",
+      "steps": [
+        "Open webapp/app/page.tsx file",
+        "Remove default Next.js content",
+        "Import all created components",
+        "Import mock data (files, snapshots)",
+        "Add useState for selectedSnapshot (null = live data)",
+        "Add useState for currentPath (starts as '')",
+        "Add useState for files array (from mock)",
+        "Add useState for snapshots array (from mock)",
+        "Add useState for modal visibility (upload, createSnapshot, confirm)",
+        "Render header with title 'JuiceFS Cloud Storage Manager'",
+        "Render action buttons: 'Upload Files', 'Create Snapshot'",
+        "Render SnapshotTimeline component with state and handlers",
+        "Render FileBrowser component with state and handlers",
+        "Render UploadModal (controlled by state)",
+        "Render CreateSnapshotModal (controlled by state)",
+        "Render ConfirmDialog for delete confirmations",
+        "Implement onSelectSnapshot handler to update selectedSnapshot and reset path",
+        "Implement onNavigate handler to update currentPath",
+        "Implement onDelete handler to show confirm dialog",
+        "Wire up Upload button to open UploadModal",
+        "Wire up Create Snapshot button to open CreateSnapshotModal",
+        "Style layout with Tailwind: full height, responsive padding",
+        "Verify full UI renders and interactions work",
+        "Test clicking through snapshots updates file list",
+        "Test folder navigation updates breadcrumbs",
+        "Test all modals open and close"
+      ],
+      "passes": true
+    }
+  ],
+  "acceptanceCriteria": [
+    "Next.js dev server runs without errors",
+    "Main page displays header, buttons, timeline, and file browser",
+    "Clicking snapshots in timeline updates the file browser view",
+    "Clicking folders navigates into them with breadcrumb trail",
+    "Upload modal opens and shows file picker",
+    "Create Snapshot modal opens with name input",
+    "Delete buttons show confirmation dialog",
+    "UI is responsive and styled cleanly",
+    "No TypeScript errors in any files"
+  ]
+}

@@ -1,0 +1,34 @@
+services:
+  juicefs-mounter:
+    build:
+      context: .
+      dockerfile: Dockerfile.mounter
+    container_name: juicefs-mounter
+    privileged: true
+    volumes:
+      - ./mnt/jfs:/mnt/jfs:rshared
+      - ./data:/var/jfs
+      - ./gcs-key.json:/gcs-key.json:ro
+    environment:
+      - GCS_BUCKET=${GCS_BUCKET}
+    restart: unless-stopped
+
+  juicefs-s3-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: juicefs-s3-gateway
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    depends_on:
+      - juicefs-mounter
+    volumes:
+      - ./mnt/jfs:/mnt/jfs:rshared
+      - ./data:/var/jfs
+      - ./gcs-key.json:/gcs-key.json:ro
+    environment:
+      - GCS_BUCKET=${GCS_BUCKET}
+      - S3_ACCESS_KEY=${S3_ACCESS_KEY}
+      - S3_SECRET_KEY=${S3_SECRET_KEY}
+    restart: unless-stopped

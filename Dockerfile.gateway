@@ -1,0 +1,33 @@
+FROM ubuntu:22.04
+
+# Install dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    fuse \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Download JuiceFS ARM64 binary
+ARG JUICEFS_VERSION=1.2.0
+RUN curl -L "https://github.com/juicedata/juicefs/releases/download/v${JUICEFS_VERSION}/juicefs-${JUICEFS_VERSION}-linux-arm64.tar.gz" \
+    | tar xz -C /usr/local/bin
+
+# Install Node.js
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create app directory
+WORKDIR /app
+
+# Copy admin API files
+COPY admin-api/package*.json ./
+RUN npm install
+
+COPY admin-api/admin-api.js ./
+COPY entrypoint-gateway.sh /entrypoint-gateway.sh
+RUN chmod +x /entrypoint-gateway.sh
+
+EXPOSE 9000 9001
+
+ENTRYPOINT ["/entrypoint-gateway.sh"]

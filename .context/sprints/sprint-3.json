@@ -1,0 +1,193 @@
+{
+  "sprintId": 3,
+  "name": "JuiceFS Backend Integration",
+  "status": "not_started",
+  "tasks": [
+    {
+      "id": "3.1",
+      "category": "setup",
+      "description": "Create Docker infrastructure for JuiceFS with GCS backend",
+      "steps": [
+        "Create .env.example with GCS_BUCKET, GCS_CLIENT_EMAIL, GCS_PRIVATE_KEY placeholders",
+        "Add S3_ACCESS_KEY, S3_SECRET_KEY, S3_GATEWAY_ENDPOINT variables to .env.example",
+        "Add ADMIN_API_URL variable to .env.example",
+        "Copy .env.example to .env and fill in actual GCS credentials",
+        "Create entrypoint-mounter.sh script in project root",
+        "Add shebang and set -e for error handling",
+        "Add juicefs format command with GCS backend (skip if already formatted)",
+        "Add juicefs mount command to mount at /mnt/jfs",
+        "Create /mnt/jfs/data and /mnt/jfs/snapshots directories after mount",
+        "Add tail -f /dev/null to keep container running",
+        "Make entrypoint-mounter.sh executable with chmod +x",
+        "Verify script has proper error handling for missing env vars"
+      ],
+      "passes": true
+    },
+    {
+      "id": "3.2",
+      "category": "setup",
+      "description": "Create S3 Gateway Dockerfile and entrypoint with Admin API",
+      "steps": [
+        "Create Dockerfile.gateway extending juicedata/juicefs image",
+        "Install Node.js and npm in Dockerfile",
+        "Copy admin-api.js and package files to container",
+        "Run npm install for admin API dependencies",
+        "Create entrypoint-gateway.sh script",
+        "Start JuiceFS S3 gateway on port 9000 in background",
+        "Start Admin API (node admin-api.js) on port 9001",
+        "Add proper signal handling for graceful shutdown",
+        "Make entrypoint-gateway.sh executable",
+        "Create admin-api.js Express server file",
+        "Add GET /health endpoint returning {status: 'ok'}",
+        "Add POST /snapshot endpoint to create snapshot using cp -r",
+        "Add GET /snapshots endpoint to list snapshots directory",
+        "Add DELETE /snapshot/:name endpoint to remove snapshot",
+        "Install express dependency in a package.json for admin-api",
+        "Verify admin-api.js handles errors gracefully"
+      ],
+      "passes": true
+    },
+    {
+      "id": "3.3",
+      "category": "setup",
+      "description": "Create Docker Compose configuration",
+      "steps": [
+        "Create docker-compose.yml in project root",
+        "Define juicefs-mounter service using juicedata/juicefs image",
+        "Add privileged: true for FUSE mount capability",
+        "Mount ./mnt/jfs to /mnt/jfs for POSIX access from host",
+        "Pass all GCS environment variables from .env",
+        "Use entrypoint-mounter.sh as entrypoint",
+        "Define juicefs-s3-gateway service using Dockerfile.gateway",
+        "Expose ports 9000 (S3) and 9001 (Admin API)",
+        "Add depends_on: juicefs-mounter",
+        "Pass S3 credentials and gateway config from .env",
+        "Create data/ directory in project root",
+        "Create mnt/jfs/ directory in project root",
+        "Add .gitignore entries for mnt/, data/, .env",
+        "Verify docker-compose config is valid with docker-compose config"
+      ],
+      "passes": true
+    },
+    {
+      "id": "3.4",
+      "category": "functional",
+      "description": "Create S3 client configuration for webapp",
+      "steps": [
+        "Create webapp/lib/s3.ts file",
+        "Import S3Client from @aws-sdk/client-s3",
+        "Read S3_GATEWAY_ENDPOINT from process.env (default localhost:9000)",
+        "Read S3_ACCESS_KEY and S3_SECRET_KEY from process.env",
+        "Create S3Client instance with endpoint configuration",
+        "Set forcePathStyle: true for S3-compatible gateway",
+        "Set region to 'us-east-1' (required but ignored by gateway)",
+        "Export configured s3Client instance",
+        "Export BUCKET_NAME constant (e.g., 'juicefs')",
+        "Add S3 environment variables to webapp/.env.local",
+        "Install @aws-sdk/client-s3 package in webapp",
+        "Verify no TypeScript errors in s3.ts"
+      ],
+      "passes": true
+    },
+    {
+      "id": "3.5",
+      "category": "functional",
+      "description": "Update file listing API to use S3 client",
+      "steps": [
+        "Open webapp/app/api/files/route.ts",
+        "Import s3Client and BUCKET_NAME from @/lib/s3",
+        "Import ListObjectsV2Command from @aws-sdk/client-s3",
+        "Update GET handler to use ListObjectsV2Command",
+        "Set Prefix to path query param (default empty)",
+        "Set Delimiter to '/' for directory-style listing",
+        "Parse CommonPrefixes for folders",
+        "Parse Contents for files",
+        "Map S3 response to FileItem format (name, type, size, modified)",
+        "Handle empty directory case",
+        "Remove mock data import",
+        "Add try/catch with proper error response",
+        "Test GET /api/files returns real S3 data"
+      ],
+      "passes": true
+    },
+    {
+      "id": "3.6",
+      "category": "functional",
+      "description": "Update file upload API to use S3 client",
+      "steps": [
+        "Open webapp/app/api/upload/route.ts",
+        "Import s3Client and BUCKET_NAME from @/lib/s3",
+        "Import PutObjectCommand from @aws-sdk/client-s3",
+        "Update POST handler to use PutObjectCommand",
+        "Extract file from FormData",
+        "Extract target path from FormData",
+        "Convert file to Buffer using arrayBuffer()",
+        "Set Key to path + filename",
+        "Set Body to file buffer",
+        "Set ContentType from file.type",
+        "Remove simulated delay",
+        "Add try/catch with proper error response",
+        "Test POST /api/upload stores file in S3"
+      ],
+      "passes": true
+    },
+    {
+      "id": "3.7",
+      "category": "functional",
+      "description": "Update file deletion and folder creation APIs",
+      "steps": [
+        "Open webapp/app/api/files/route.ts",
+        "Import DeleteObjectCommand from @aws-sdk/client-s3",
+        "Update DELETE handler to use DeleteObjectCommand",
+        "Set Key from query param",
+        "Handle folder deletion (may need recursive delete)",
+        "Update POST handler for folder creation",
+        "Use PutObjectCommand with Key ending in '/'",
+        "Set Body to empty Buffer",
+        "Remove console.log mock operations",
+        "Add try/catch with proper error responses",
+        "Test DELETE /api/files removes objects from S3",
+        "Test POST /api/files creates folder marker in S3"
+      ],
+      "passes": true
+    },
+    {
+      "id": "3.8",
+      "category": "functional",
+      "description": "Update snapshot APIs to use Admin API and S3",
+      "steps": [
+        "Open webapp/app/api/snapshots/route.ts",
+        "Read ADMIN_API_URL from process.env (default localhost:9001)",
+        "Update GET handler to call Admin API GET /snapshots",
+        "Parse response and return snapshot list",
+        "Update POST handler to call Admin API POST /snapshot",
+        "Pass optional name in request body",
+        "Return created snapshot info",
+        "Remove mock data imports",
+        "Open webapp/app/api/snapshots/[name]/route.ts",
+        "Update DELETE handler to call Admin API DELETE /snapshot/:name",
+        "Open webapp/app/api/snapshots/[name]/files/route.ts",
+        "Update to use S3 ListObjectsV2Command",
+        "Set Prefix to 'snapshots/{name}/' + path param",
+        "Add try/catch with proper error responses",
+        "Test all snapshot endpoints work with real backend"
+      ],
+      "passes": true
+    }
+  ],
+  "acceptanceCriteria": [
+    "Docker containers start successfully with docker-compose up",
+    "JuiceFS mounts and creates data/snapshots directories",
+    "S3 Gateway accessible at localhost:9000",
+    "Admin API health check passes at localhost:9001/health",
+    "GET /api/files returns real files from S3 gateway",
+    "POST /api/upload stores files in JuiceFS via S3",
+    "DELETE /api/files removes files from storage",
+    "POST /api/files creates folder markers",
+    "GET /api/snapshots lists real snapshots",
+    "POST /api/snapshots creates snapshot via Admin API",
+    "DELETE /api/snapshots/:name removes snapshot",
+    "Full UI works end-to-end with real backend",
+    "Files uploaded via UI visible in ./mnt/jfs/ POSIX mount"
+  ]
+}

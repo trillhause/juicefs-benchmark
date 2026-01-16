@@ -1,0 +1,273 @@
+{
+  "project": "Cloud-Native Virtual Disk (JuiceFS + GCS)",
+  "totalSprints": 5,
+  "sprints": [
+    {
+      "id": 1,
+      "name": "Infrastructure Foundation",
+      "status": "not_started",
+      "description": "Set up Docker infrastructure for JuiceFS mounter and S3 Gateway with GCS backend",
+      "estimatedHours": 4,
+      "tasks": [
+        {
+          "id": "1.1",
+          "name": "Create .env.example template",
+          "file": ".env.example",
+          "status": "not_started",
+          "details": "Template with GCS_BUCKET, GCS_CLIENT_EMAIL, GCS_PRIVATE_KEY, S3_ACCESS_KEY, S3_SECRET_KEY, S3_GATEWAY_ENDPOINT, ADMIN_API_URL"
+        },
+        {
+          "id": "1.2",
+          "name": "Create JuiceFS mounter entrypoint script",
+          "file": "entrypoint-mounter.sh",
+          "status": "not_started",
+          "details": "Auto-format on first run, mount filesystem, create /mnt/jfs/data and /mnt/jfs/snapshots directories"
+        },
+        {
+          "id": "1.3",
+          "name": "Create S3 Gateway Dockerfile",
+          "file": "Dockerfile.gateway",
+          "status": "not_started",
+          "details": "Extend juicedata/juicefs, add Node.js + Express for Admin API"
+        },
+        {
+          "id": "1.4",
+          "name": "Create S3 Gateway + Admin API entrypoint",
+          "file": "entrypoint-gateway.sh",
+          "status": "not_started",
+          "details": "Start S3 Gateway on port 9000, start Admin API on port 9001"
+        },
+        {
+          "id": "1.5",
+          "name": "Create Admin API server",
+          "file": "admin-api.js",
+          "status": "not_started",
+          "details": "Express server with POST /snapshot (create), GET /snapshots (list), DELETE /snapshot/:name endpoints"
+        },
+        {
+          "id": "1.6",
+          "name": "Create Docker Compose file",
+          "file": "docker-compose.yml",
+          "status": "not_started",
+          "details": "Define juicefs-mounter (privileged, FUSE mount) and juicefs-s3-gateway (ports 9000, 9001) services"
+        },
+        {
+          "id": "1.7",
+          "name": "Create directory structure",
+          "file": null,
+          "status": "not_started",
+          "details": "Create data/, mnt/jfs/, webapp/ directories"
+        }
+      ],
+      "deliverables": [
+        "Docker containers start successfully",
+        "JuiceFS formats and mounts filesystem",
+        "S3 Gateway accessible on port 9000",
+        "Admin API accessible on port 9001",
+        "POSIX mount visible at ./mnt/jfs/"
+      ],
+      "testCommands": [
+        "docker-compose up -d",
+        "docker-compose ps",
+        "docker exec juicefs-mounter ls /mnt/jfs/",
+        "curl http://localhost:9001/health"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Next.js Project Setup & S3 Client",
+      "status": "not_started",
+      "description": "Initialize Next.js webapp with Tailwind CSS and configure AWS S3 SDK for JuiceFS S3 Gateway",
+      "estimatedHours": 2,
+      "tasks": [
+        {
+          "id": "2.1",
+          "name": "Initialize Next.js project",
+          "file": "webapp/",
+          "status": "not_started",
+          "details": "Create Next.js app with TypeScript, App Router, Tailwind CSS"
+        },
+        {
+          "id": "2.2",
+          "name": "Install dependencies",
+          "file": "webapp/package.json",
+          "status": "not_started",
+          "details": "Add @aws-sdk/client-s3 for S3 operations"
+        },
+        {
+          "id": "2.3",
+          "name": "Create S3 client configuration",
+          "file": "webapp/lib/s3.ts",
+          "status": "not_started",
+          "details": "Initialize S3Client with localhost:9000 endpoint, path-style access, forcePathStyle: true"
+        },
+        {
+          "id": "2.4",
+          "name": "Configure Tailwind",
+          "file": "webapp/tailwind.config.js",
+          "status": "not_started",
+          "details": "Standard Tailwind config for styling"
+        }
+      ],
+      "deliverables": [
+        "Next.js dev server runs on port 3000",
+        "S3 client can connect to JuiceFS S3 Gateway",
+        "Tailwind CSS working"
+      ],
+      "testCommands": [
+        "cd webapp && npm install",
+        "cd webapp && npm run dev"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "File Operations API Routes",
+      "status": "not_started",
+      "description": "Implement REST API routes for file listing, upload, and deletion using S3 SDK",
+      "estimatedHours": 3,
+      "tasks": [
+        {
+          "id": "3.1",
+          "name": "Create file listing API",
+          "file": "webapp/app/api/files/route.ts",
+          "status": "not_started",
+          "details": "GET handler using ListObjectsV2Command with delimiter for directory listing, DELETE handler for file/folder deletion"
+        },
+        {
+          "id": "3.2",
+          "name": "Create file upload API",
+          "file": "webapp/app/api/upload/route.ts",
+          "status": "not_started",
+          "details": "POST handler using PutObjectCommand, handle multipart form data"
+        },
+        {
+          "id": "3.3",
+          "name": "Create folder creation API",
+          "file": "webapp/app/api/files/route.ts",
+          "status": "not_started",
+          "details": "POST handler to create empty object with trailing slash (S3 folder convention)"
+        }
+      ],
+      "deliverables": [
+        "GET /api/files?path= returns directory listing",
+        "POST /api/upload uploads files to specified path",
+        "DELETE /api/files?path= deletes files/folders",
+        "POST /api/files creates folders"
+      ],
+      "testCommands": [
+        "curl http://localhost:3000/api/files",
+        "curl -X POST -F 'file=@test.txt' http://localhost:3000/api/upload"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Snapshot Operations API Routes",
+      "status": "not_started",
+      "description": "Implement REST API routes for snapshot creation, listing, deletion, and browsing via Admin API",
+      "estimatedHours": 3,
+      "tasks": [
+        {
+          "id": "4.1",
+          "name": "Create snapshot API",
+          "file": "webapp/app/api/snapshots/route.ts",
+          "status": "not_started",
+          "details": "GET: list snapshots via S3 listing of snapshots/ prefix. POST: call Admin API :9001 to create snapshot"
+        },
+        {
+          "id": "4.2",
+          "name": "Create snapshot deletion API",
+          "file": "webapp/app/api/snapshots/[name]/route.ts",
+          "status": "not_started",
+          "details": "DELETE: recursively delete all objects under snapshots/{name}/ prefix using DeleteObjectsCommand"
+        },
+        {
+          "id": "4.3",
+          "name": "Create snapshot file browser API",
+          "file": "webapp/app/api/snapshots/[name]/files/route.ts",
+          "status": "not_started",
+          "details": "GET: list files within snapshot using S3 listing with snapshots/{name}/ prefix"
+        }
+      ],
+      "deliverables": [
+        "GET /api/snapshots returns list of snapshots",
+        "POST /api/snapshots creates new snapshot",
+        "DELETE /api/snapshots/:name deletes snapshot",
+        "GET /api/snapshots/:name/files browses snapshot contents"
+      ],
+      "testCommands": [
+        "curl http://localhost:3000/api/snapshots",
+        "curl -X POST http://localhost:3000/api/snapshots",
+        "curl http://localhost:3000/api/snapshots/snapshot-name/files"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Frontend UI Components",
+      "status": "not_started",
+      "description": "Build React UI with snapshot timeline, file browser, upload modal, and responsive styling",
+      "estimatedHours": 5,
+      "tasks": [
+        {
+          "id": "5.1",
+          "name": "Create Snapshot Timeline component",
+          "file": "webapp/app/components/SnapshotTimeline.tsx",
+          "status": "not_started",
+          "details": "Horizontal scrollable list of snapshot cards, 'Live Data' card always first, click to select, delete button"
+        },
+        {
+          "id": "5.2",
+          "name": "Create File Browser component",
+          "file": "webapp/app/components/FileBrowser.tsx",
+          "status": "not_started",
+          "details": "Table view with Name/Size/Modified/Actions columns, folder navigation with breadcrumbs, delete buttons (hidden for snapshots)"
+        },
+        {
+          "id": "5.3",
+          "name": "Create Upload Modal component",
+          "file": "webapp/app/components/UploadModal.tsx",
+          "status": "not_started",
+          "details": "File picker, upload progress, multi-file support"
+        },
+        {
+          "id": "5.4",
+          "name": "Create main page",
+          "file": "webapp/app/page.tsx",
+          "status": "not_started",
+          "details": "Compose all components, state management for selected snapshot/path, API integration"
+        },
+        {
+          "id": "5.5",
+          "name": "Add loading states and error handling",
+          "file": "webapp/app/",
+          "status": "not_started",
+          "details": "Loading spinners, error toasts, confirmation dialogs for destructive actions"
+        },
+        {
+          "id": "5.6",
+          "name": "Create README",
+          "file": "README.md",
+          "status": "not_started",
+          "details": "Setup instructions, usage guide, architecture overview"
+        }
+      ],
+      "deliverables": [
+        "Functional web UI at localhost:3000",
+        "Can upload files via drag-drop or file picker",
+        "Can browse files and folders with navigation",
+        "Can create and browse snapshots",
+        "Can delete files and snapshots",
+        "Responsive design works on mobile"
+      ],
+      "testCommands": [
+        "cd webapp && npm run dev",
+        "Open http://localhost:3000 in browser"
+      ]
+    }
+  ],
+  "statusValues": ["not_started", "in_progress", "completed", "blocked"],
+  "notes": {
+    "prerequisites": "GCS bucket and service account JSON key must be created manually before starting",
+    "testingApproach": "Each sprint should be tested independently before moving to next",
+    "productionConsiderations": "See spec.md Section 8 for production hardening requirements (out of scope for prototype)"
+  }
+}

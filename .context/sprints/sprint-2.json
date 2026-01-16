@@ -1,0 +1,143 @@
+{
+  "sprintId": 2,
+  "name": "Dummy API Endpoints",
+  "status": "complete",
+  "tasks": [
+    {
+      "id": "2.1",
+      "category": "functional",
+      "description": "Create file listing API with mock responses",
+      "steps": [
+        "Create webapp/app/api/files/route.ts file",
+        "Import NextRequest, NextResponse from next/server",
+        "Import mockFiles from @/lib/mockData",
+        "Implement GET handler that accepts ?path= query param",
+        "Filter mock files based on path prefix",
+        "Return JSON response with files array",
+        "Implement DELETE handler that accepts ?name= query param",
+        "Log deletion to console, return success JSON",
+        "Implement POST handler for folder creation",
+        "Accept JSON body with folderName field",
+        "Log folder creation, return success JSON",
+        "Verify all endpoints return proper status codes"
+      ],
+      "passes": true
+    },
+    {
+      "id": "2.2",
+      "category": "functional",
+      "description": "Create upload API with simulated delay",
+      "steps": [
+        "Create webapp/app/api/upload/route.ts file",
+        "Import NextRequest, NextResponse from next/server",
+        "Implement POST handler that accepts FormData",
+        "Extract file(s) from request.formData()",
+        "Extract target path from FormData",
+        "Add 1 second delay using setTimeout/Promise to simulate upload",
+        "Log file names and sizes to console",
+        "Return success JSON with uploaded file info",
+        "Handle missing file error with 400 status",
+        "Verify endpoint works with multipart form data"
+      ],
+      "passes": true
+    },
+    {
+      "id": "2.3",
+      "category": "functional",
+      "description": "Create snapshots list and create API with mock responses",
+      "steps": [
+        "Create webapp/app/api/snapshots/route.ts file",
+        "Import NextRequest, NextResponse from next/server",
+        "Import mockSnapshots from @/lib/mockData",
+        "Implement GET handler returning mockSnapshots array",
+        "Implement POST handler for snapshot creation",
+        "Accept optional JSON body with name field",
+        "Generate timestamp-based name if not provided",
+        "Add 2 second delay to simulate snapshot creation",
+        "Return created snapshot object with name and createdAt",
+        "Verify both endpoints return proper JSON"
+      ],
+      "passes": true
+    },
+    {
+      "id": "2.4",
+      "category": "functional",
+      "description": "Create snapshot deletion API",
+      "steps": [
+        "Create webapp/app/api/snapshots/[name]/route.ts file",
+        "Import NextRequest, NextResponse from next/server",
+        "Extract snapshot name from params",
+        "Implement DELETE handler",
+        "Log deletion to console",
+        "Return success JSON with deleted snapshot name",
+        "Handle missing name with 400 status",
+        "Verify dynamic route parameter extraction works"
+      ],
+      "passes": true
+    },
+    {
+      "id": "2.5",
+      "category": "functional",
+      "description": "Create snapshot files listing API",
+      "steps": [
+        "Create webapp/app/api/snapshots/[name]/files/route.ts file",
+        "Import NextRequest, NextResponse from next/server",
+        "Import mockFiles from @/lib/mockData",
+        "Extract snapshot name from params",
+        "Accept ?path= query param for nested navigation",
+        "Return mock files as if from snapshot (same structure)",
+        "Add snapshot context to response",
+        "Verify nested dynamic route works"
+      ],
+      "passes": true
+    },
+    {
+      "id": "2.6",
+      "category": "functional",
+      "description": "Wire UI to fetch from API endpoints",
+      "steps": [
+        "Open webapp/app/page.tsx",
+        "Remove direct mockFiles/mockSnapshots imports for state initialization",
+        "Add useEffect to fetch /api/files on mount",
+        "Add useEffect to fetch /api/snapshots on mount",
+        "Update handleSelectSnapshot to fetch /api/snapshots/[name]/files",
+        "Update handleUpload to POST to /api/upload",
+        "Update handleCreateSnapshot to POST to /api/snapshots",
+        "Update handleDeleteFile to DELETE /api/files?name=",
+        "Update handleDeleteSnapshot to DELETE /api/snapshots/[name]",
+        "Verify all CRUD operations hit API endpoints",
+        "Check network tab shows API calls"
+      ],
+      "passes": true
+    },
+    {
+      "id": "2.7",
+      "category": "functional",
+      "description": "Add loading states and error handling to UI",
+      "steps": [
+        "Add useState for isLoading boolean in page.tsx",
+        "Add useState for error string/null in page.tsx",
+        "Show loading spinner during initial data fetch",
+        "Show loading state during file operations",
+        "Wrap fetch calls in try/catch blocks",
+        "Display error toast/banner on API failure",
+        "Create simple Toast component or inline error display",
+        "Add error state reset on retry/new action",
+        "Test error handling by temporarily breaking API",
+        "Verify UI recovers gracefully from errors"
+      ],
+      "passes": true
+    }
+  ],
+  "acceptanceCriteria": [
+    "All API endpoints respond with correct JSON structure",
+    "GET /api/files returns file list",
+    "GET /api/snapshots returns snapshot list",
+    "POST /api/snapshots creates snapshot with delay",
+    "DELETE endpoints log and return success",
+    "UI fetches data from APIs instead of imports",
+    "Loading spinners show during API calls",
+    "Errors display user-friendly messages",
+    "Full user flow works with mock API responses"
+  ]
+}

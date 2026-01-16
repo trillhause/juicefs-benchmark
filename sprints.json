@@ -1,0 +1,351 @@
+{
+  "project": "Cloud-Native Virtual Disk (JuiceFS + GCS)",
+  "totalSprints": 5,
+  "approach": "Frontend-first with mocks, then wire up real infrastructure",
+  "sprints": [
+    {
+      "id": 1,
+      "name": "Frontend UI with Mock Data",
+      "status": "not_started",
+      "description": "Build complete Next.js UI with Tailwind CSS using hardcoded mock data. No API calls yet - just static UI to visualize the full experience.",
+      "estimatedHours": 4,
+      "tasks": [
+        {
+          "id": "1.1",
+          "name": "Initialize Next.js project",
+          "file": "webapp/",
+          "status": "not_started",
+          "details": "Create Next.js app with TypeScript, App Router, Tailwind CSS"
+        },
+        {
+          "id": "1.2",
+          "name": "Create mock data file",
+          "file": "webapp/lib/mockData.ts",
+          "status": "not_started",
+          "details": "Hardcoded arrays of files, folders, and snapshots for UI development"
+        },
+        {
+          "id": "1.3",
+          "name": "Create Snapshot Timeline component",
+          "file": "webapp/app/components/SnapshotTimeline.tsx",
+          "status": "not_started",
+          "details": "Horizontal scrollable list, 'Live Data' card first, snapshot cards with dates, delete buttons, click to select"
+        },
+        {
+          "id": "1.4",
+          "name": "Create File Browser component",
+          "file": "webapp/app/components/FileBrowser.tsx",
+          "status": "not_started",
+          "details": "Table with Name/Size/Modified/Actions, folder icons, file icons, breadcrumb navigation, delete buttons"
+        },
+        {
+          "id": "1.5",
+          "name": "Create Upload Modal component",
+          "file": "webapp/app/components/UploadModal.tsx",
+          "status": "not_started",
+          "details": "File picker dialog, drag-drop zone, upload progress bar, multi-file support"
+        },
+        {
+          "id": "1.6",
+          "name": "Create Create Snapshot Modal",
+          "file": "webapp/app/components/CreateSnapshotModal.tsx",
+          "status": "not_started",
+          "details": "Optional name input, loading spinner during creation"
+        },
+        {
+          "id": "1.7",
+          "name": "Create Confirmation Dialog component",
+          "file": "webapp/app/components/ConfirmDialog.tsx",
+          "status": "not_started",
+          "details": "Reusable confirm/cancel dialog for delete operations"
+        },
+        {
+          "id": "1.8",
+          "name": "Compose main page",
+          "file": "webapp/app/page.tsx",
+          "status": "not_started",
+          "details": "Layout with header, buttons, timeline, file browser. State for selected snapshot and current path. Uses mock data."
+        }
+      ],
+      "deliverables": [
+        "Complete UI visible at localhost:3000",
+        "Can click through snapshots (UI updates with mock data)",
+        "Can navigate folders (breadcrumbs work)",
+        "Modals open/close correctly",
+        "Responsive design works"
+      ],
+      "testCommands": [
+        "cd webapp && npm install",
+        "cd webapp && npm run dev",
+        "Open http://localhost:3000"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Dummy API Endpoints",
+      "status": "not_started",
+      "description": "Create API routes that return mock responses. UI now fetches from these endpoints instead of hardcoded data. Simulates real API behavior.",
+      "estimatedHours": 3,
+      "tasks": [
+        {
+          "id": "2.1",
+          "name": "Create file listing API (mock)",
+          "file": "webapp/app/api/files/route.ts",
+          "status": "not_started",
+          "details": "GET returns mock file list, DELETE logs and returns success, POST creates folder (mock)"
+        },
+        {
+          "id": "2.2",
+          "name": "Create upload API (mock)",
+          "file": "webapp/app/api/upload/route.ts",
+          "status": "not_started",
+          "details": "POST accepts file, logs it, returns success after 1s delay (simulates upload)"
+        },
+        {
+          "id": "2.3",
+          "name": "Create snapshots API (mock)",
+          "file": "webapp/app/api/snapshots/route.ts",
+          "status": "not_started",
+          "details": "GET returns mock snapshot list, POST creates snapshot with timestamp name after 2s delay"
+        },
+        {
+          "id": "2.4",
+          "name": "Create snapshot deletion API (mock)",
+          "file": "webapp/app/api/snapshots/[name]/route.ts",
+          "status": "not_started",
+          "details": "DELETE logs and returns success"
+        },
+        {
+          "id": "2.5",
+          "name": "Create snapshot files API (mock)",
+          "file": "webapp/app/api/snapshots/[name]/files/route.ts",
+          "status": "not_started",
+          "details": "GET returns mock files for snapshot"
+        },
+        {
+          "id": "2.6",
+          "name": "Wire UI to API endpoints",
+          "file": "webapp/app/page.tsx",
+          "status": "not_started",
+          "details": "Replace mock data imports with fetch() calls to API routes"
+        },
+        {
+          "id": "2.7",
+          "name": "Add loading states and error handling",
+          "file": "webapp/app/",
+          "status": "not_started",
+          "details": "Spinners during API calls, error toasts on failure"
+        }
+      ],
+      "deliverables": [
+        "All UI actions trigger API calls",
+        "API responses drive UI state",
+        "Loading spinners show during operations",
+        "Error handling works (test by making API return errors)",
+        "Full user flow works end-to-end with mocks"
+      ],
+      "testCommands": [
+        "curl http://localhost:3000/api/files",
+        "curl http://localhost:3000/api/snapshots",
+        "curl -X POST http://localhost:3000/api/snapshots"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Docker Infrastructure",
+      "status": "not_started",
+      "description": "Set up Docker containers for JuiceFS mounter and S3 Gateway with GCS backend. POSIX mount becomes available.",
+      "estimatedHours": 4,
+      "tasks": [
+        {
+          "id": "3.1",
+          "name": "Create .env.example template",
+          "file": ".env.example",
+          "status": "not_started",
+          "details": "GCS_BUCKET, GCS_CLIENT_EMAIL, GCS_PRIVATE_KEY, S3_ACCESS_KEY, S3_SECRET_KEY, S3_GATEWAY_ENDPOINT, ADMIN_API_URL"
+        },
+        {
+          "id": "3.2",
+          "name": "Create mounter entrypoint script",
+          "file": "entrypoint-mounter.sh",
+          "status": "not_started",
+          "details": "Auto-format on first run, mount filesystem, create data/ and snapshots/ directories"
+        },
+        {
+          "id": "3.3",
+          "name": "Create S3 Gateway Dockerfile",
+          "file": "Dockerfile.gateway",
+          "status": "not_started",
+          "details": "Extend juicedata/juicefs, add Node.js for Admin API"
+        },
+        {
+          "id": "3.4",
+          "name": "Create Admin API server",
+          "file": "admin-api.js",
+          "status": "not_started",
+          "details": "Express server: POST /snapshot, GET /snapshots, DELETE /snapshot/:name, GET /health"
+        },
+        {
+          "id": "3.5",
+          "name": "Create gateway entrypoint script",
+          "file": "entrypoint-gateway.sh",
+          "status": "not_started",
+          "details": "Start S3 Gateway on 9000, start Admin API on 9001"
+        },
+        {
+          "id": "3.6",
+          "name": "Create Docker Compose file",
+          "file": "docker-compose.yml",
+          "status": "not_started",
+          "details": "juicefs-mounter (privileged, FUSE) and juicefs-s3-gateway (ports 9000, 9001)"
+        },
+        {
+          "id": "3.7",
+          "name": "Create directory structure",
+          "file": null,
+          "status": "not_started",
+          "details": "Ensure data/, mnt/jfs/ directories exist"
+        }
+      ],
+      "deliverables": [
+        "docker-compose up starts both containers",
+        "JuiceFS mounts at ./mnt/jfs/",
+        "S3 Gateway responds on port 9000",
+        "Admin API responds on port 9001",
+        "Can create files via POSIX: docker exec juicefs-mounter touch /mnt/jfs/data/test.txt"
+      ],
+      "testCommands": [
+        "docker-compose up -d",
+        "docker-compose ps",
+        "docker exec juicefs-mounter ls /mnt/jfs/",
+        "curl http://localhost:9001/health",
+        "aws --endpoint-url http://localhost:9000 s3 ls s3://juicefs/"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Wire APIs to Real Infrastructure",
+      "status": "not_started",
+      "description": "Replace mock API implementations with real S3 SDK calls to JuiceFS S3 Gateway and Admin API calls for snapshots.",
+      "estimatedHours": 3,
+      "tasks": [
+        {
+          "id": "4.1",
+          "name": "Create S3 client configuration",
+          "file": "webapp/lib/s3.ts",
+          "status": "not_started",
+          "details": "S3Client pointing to localhost:9000, forcePathStyle: true"
+        },
+        {
+          "id": "4.2",
+          "name": "Wire file listing API",
+          "file": "webapp/app/api/files/route.ts",
+          "status": "not_started",
+          "details": "Replace mock with ListObjectsV2Command, DeleteObjectCommand"
+        },
+        {
+          "id": "4.3",
+          "name": "Wire upload API",
+          "file": "webapp/app/api/upload/route.ts",
+          "status": "not_started",
+          "details": "Replace mock with PutObjectCommand"
+        },
+        {
+          "id": "4.4",
+          "name": "Wire snapshots API",
+          "file": "webapp/app/api/snapshots/route.ts",
+          "status": "not_started",
+          "details": "GET: list via S3, POST: call Admin API at :9001"
+        },
+        {
+          "id": "4.5",
+          "name": "Wire snapshot deletion API",
+          "file": "webapp/app/api/snapshots/[name]/route.ts",
+          "status": "not_started",
+          "details": "Replace mock with DeleteObjectsCommand (batch delete)"
+        },
+        {
+          "id": "4.6",
+          "name": "Wire snapshot files API",
+          "file": "webapp/app/api/snapshots/[name]/files/route.ts",
+          "status": "not_started",
+          "details": "Replace mock with ListObjectsV2Command with snapshot prefix"
+        }
+      ],
+      "deliverables": [
+        "Upload via web appears in POSIX mount",
+        "Files created via POSIX appear in web UI",
+        "Snapshots create real CoW clones",
+        "Delete operations work end-to-end",
+        "Both interfaces see same data"
+      ],
+      "testCommands": [
+        "Upload file via web, verify: docker exec juicefs-mounter ls /mnt/jfs/data/",
+        "Create file via POSIX, verify in web UI",
+        "Create snapshot via web, verify: docker exec juicefs-mounter ls /mnt/jfs/snapshots/"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Integration Testing & Documentation",
+      "status": "not_started",
+      "description": "End-to-end testing of both interfaces, polish UI, create README with setup instructions.",
+      "estimatedHours": 2,
+      "tasks": [
+        {
+          "id": "5.1",
+          "name": "Test dual-interface consistency",
+          "file": null,
+          "status": "not_started",
+          "details": "Create/delete files from both interfaces, verify sync"
+        },
+        {
+          "id": "5.2",
+          "name": "Test snapshot workflow",
+          "file": null,
+          "status": "not_started",
+          "details": "Create snapshot, modify files, verify snapshot unchanged"
+        },
+        {
+          "id": "5.3",
+          "name": "Test error scenarios",
+          "file": null,
+          "status": "not_started",
+          "details": "Stop containers, verify graceful error handling in UI"
+        },
+        {
+          "id": "5.4",
+          "name": "Create README",
+          "file": "README.md",
+          "status": "not_started",
+          "details": "Prerequisites, setup, usage, architecture diagram, troubleshooting"
+        },
+        {
+          "id": "5.5",
+          "name": "UI polish",
+          "file": "webapp/",
+          "status": "not_started",
+          "details": "Final styling tweaks, responsive fixes, accessibility"
+        }
+      ],
+      "deliverables": [
+        "All user flows work end-to-end",
+        "Error states handled gracefully",
+        "README enables new users to set up system",
+        "Clean, polished UI"
+      ],
+      "testCommands": [
+        "docker-compose down && docker-compose up -d",
+        "cd webapp && npm run build",
+        "Full manual test of all features"
+      ]
+    }
+  ],
+  "statusValues": ["not_started", "in_progress", "completed", "blocked"],
+  "notes": {
+    "approach": "Frontend-first allows visual feedback before infrastructure complexity",
+    "mockStrategy": "Mocks simulate delays and errors to test real UX",
+    "prerequisites": "GCS bucket and service account needed before Sprint 3",
+    "testingBenefit": "Can demo and iterate on UI before any GCS costs incurred"
+  }
+}
